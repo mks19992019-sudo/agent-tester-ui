@@ -27,10 +27,6 @@ You spend more time **debugging the testing setup** than actually building your 
 
 **AetherAgent Console** — a single, clean, browser-based UI that connects to **any FastAPI agent endpoint** and handles everything for you.
 
-### 🔗 Live App: `{{PASTE_YOUR_VERCEL_URL_HERE}}`
-
-Just open the link, paste your FastAPI backend URL, and start testing.
-
 ---
 
 ## ✨ What It Does
@@ -50,35 +46,74 @@ Just open the link, paste your FastAPI backend URL, and start testing.
 
 ---
 
-## 🔌 How To Use
+## 🔌 Two Ways To Use
 
-**Step 1** → Open the app in your browser
+### 🌐 Option 1 — Hosted Version (for remote backends)
 
-**Step 2** → Paste your FastAPI backend URL in the top bar (e.g. `http://localhost:8000` or `https://my-agent.onrender.com`)
+**Live App → [https://agent-tester-ui.vercel.app](https://agent-tester-ui.vercel.app)**
 
-**Step 3** → Hit the ▶ button — the health dot turns 🟢 Green when connected
+Use this when your FastAPI agent is deployed on a **remote server** (AWS, Azure, Render, Railway, etc.).
 
-**Step 4** → Start chatting with your agent. Done.
+Just open the link → paste your backend URL → start testing. That's it.
 
-> ⚠️ **One requirement**: Your FastAPI server needs CORS middleware. Add this if you haven't:
+> ✅ Works with: `https://my-agent.onrender.com`, `https://my-api.azurewebsites.net`, etc.
 >
-> ```python
-> from fastapi.middleware.cors import CORSMiddleware
+> ❌ Does NOT work with: `http://localhost:8000` (browsers block HTTP requests from HTTPS pages)
+
+---
+
+### 💻 Option 2 — Run Locally (for localhost backends)
+
+Use this when your FastAPI agent is running on **your machine** (`localhost`).
+
+```bash
+git clone https://github.com/mks19992019-sudo/agent-tester-ui.git
+cd agent-tester-ui
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` → connect to `http://localhost:8000` → done.
+
+> ✅ Works with: `http://localhost:8000`, `http://127.0.0.1:5000`, and also remote URLs
 >
-> app.add_middleware(
->     CORSMiddleware,
->     allow_origins=["*"],
->     allow_credentials=True,
->     allow_methods=["*"],
->     allow_headers=["*"],
-> )
-> ```
+> 💡 This is the best option during development — test local AND remote backends from one place.
+
+---
+
+### Why two options?
+
+| Scenario | Use |
+| :--- | :--- |
+| Backend on **localhost** (during development) | **Run locally** (`npm run dev`) |
+| Backend on **Render / AWS / Azure** (deployed) | **Hosted version** (Vercel link) |
+| Want to test **both local + remote** | **Run locally** — it connects to everything |
+
+---
+
+## ⚙️ FastAPI CORS Setup (Required)
+
+Your FastAPI server must allow cross-origin requests. Add this after `app = FastAPI()`:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+Without this, the browser blocks all requests and you'll see a CORS error.
 
 ---
 
 ## 🧪 Mock Server for Testing
 
-A mock FastAPI server is included (`mock_server.py`) if you want to try the UI without your own backend:
+A mock FastAPI server is included (`mock_server.py`) to try the UI without your own backend:
 
 ```bash
 pip install fastapi uvicorn pydantic
